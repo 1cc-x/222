@@ -1,0 +1,2222 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>管线测量 · 管点 / 管线 / 示意图</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:#f1f5f9;color:#0f172a;padding-bottom:40px}
+  header{background:linear-gradient(135deg,#1e40af,#0891b2);color:#fff;padding:16px}
+  header h1{margin:0;font-size:17px}
+  header p{margin:4px 0 0;font-size:12px;opacity:.9}
+  main{max-width:900px;margin:0 auto;padding:10px}
+  .tabs{display:flex;gap:5px;margin-bottom:10px}
+  .tabs button{flex:1;border:0;padding:9px 4px;border-radius:10px;background:#e2e8f0;
+               font-size:12px;font-weight:600;cursor:pointer;color:#475569}
+  .tabs button.active{background:#2563eb;color:#fff}
+  .card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.07);padding:12px;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#475569}
+  input,select{font:inherit;font-size:14px;padding:8px 9px;border:1px solid #cbd5e1;border-radius:9px;
+               background:#fff;width:100%;color:#0f172a}
+  input:focus,select:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
+  .btn{border:0;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;
+       background:#e2e8f0;color:#0f172a;white-space:nowrap}
+  .btn.primary{background:#2563eb;color:#fff}
+  .btn.ghost{background:#fff;border:1px solid #cbd5e1}
+  .btn.danger{background:#fee2e2;color:#b91c1c}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .row > *{flex:1}
+  .filelabel{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #cbd5e1;
+             border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;cursor:pointer;
+             background:#fff;color:#0f172a;flex-direction:row}
+  .item{display:flex;gap:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;
+        margin-bottom:8px;align-items:flex-start;background:#fff}
+  .thumb{width:48px;height:48px;object-fit:cover;border-radius:9px;flex:none;background:#f1f5f9}
+  .grow{flex:1;min-width:0}
+  .item-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tag{background:#e0f2fe;color:#0369a1;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
+  .tag2{background:#f1f5f9;color:#475569;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
+  .tag3{background:#dcfce7;color:#166534;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
+  .tag4{background:#fee2e2;color:#b91c1c;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
+  .tag5{background:#fef3c7;color:#92400e;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:500}
+  .meta{font-size:12px;color:#64748b;margin-top:3px;word-break:break-all}
+  .time{font-size:11px;color:#94a3b8;margin-top:3px}
+  .acts{display:flex;flex-direction:column;gap:6px;flex:none}
+  .icon{border:1px solid #e2e8f0;background:#fff;border-radius:8px;width:32px;height:32px;
+        font-size:14px;cursor:pointer;line-height:1;flex:none}
+  .icon:hover{background:#f8fafc}
+  .empty{text-align:center;color:#94a3b8;font-size:13px;padding:20px 0}
+  .count{font-size:12px;color:#64748b;margin-bottom:8px}
+  .edit-tip{display:flex;align-items:center;justify-content:space-between;gap:8px;
+            background:#fef3c7;border:1px solid #fcd34d;color:#92400e;border-radius:10px;
+            padding:7px 10px;font-size:12px;font-weight:600;margin-bottom:8px}
+  .edit-tip button{border:0;background:#fff;border-radius:8px;padding:4px 8px;
+                   font-size:11px;font-weight:600;cursor:pointer;color:#92400e}
+
+  .branch-box{border:1px dashed #cbd5e1;border-radius:12px;padding:10px;margin-top:10px;background:#f8fafc}
+  .branch-head{font-size:13px;font-weight:600;color:#334155;display:flex;justify-content:space-between;
+               align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+  .branch-note{font-size:11px;color:#64748b;margin-bottom:8px;line-height:1.5}
+  .mini-wrap{margin:8px 0;background:#fff;border:1px solid #e2e8f0;border-radius:10px;
+             padding:6px;display:flex;justify-content:center}
+  #wellMiniCanvas{display:block;width:100%;max-width:320px;height:210px}
+  .branch-list{display:flex;flex-direction:column;gap:6px}
+  .branch-item{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;
+               border-radius:9px;padding:6px 8px;font-size:12px}
+  .branch-main{flex:1;min-width:0}
+  .branch-title{font-weight:600;color:#1e293b}
+  .branch-sub{color:#64748b;font-size:11px;margin-top:2px;word-break:break-all}
+  .branch-item .icon{width:28px;height:28px;font-size:13px}
+  .branch-form{border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-top:8px;background:#fff}
+  .branch-form .grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  .inline{display:flex;gap:4px;align-items:center}
+  .inline select,.inline input{flex:1;min-width:0}
+
+  .line-item{border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+  .line-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+  .line-code{font-weight:700;font-size:14px}
+  .line-route{font-size:13px;color:#0f172a;font-weight:600;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .arrow{color:#2563eb;font-weight:700}
+  .line-meta{font-size:12px;color:#64748b;margin-top:3px;word-break:break-all}
+  .line-edit{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .line-edit input{font-size:12px;padding:6px 8px;border-radius:8px}
+  .line-edit label{flex:1;min-width:90px}
+  .line-edit .btn{flex:none;padding:6px 10px;font-size:12px}
+
+  .match-box{border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;margin-bottom:10px}
+  .match-title{font-size:13px;font-weight:700;color:#0369a1;margin-bottom:8px}
+  .match-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e2e8f0;
+             border-radius:10px;padding:8px;margin-bottom:6px;flex-wrap:wrap;font-size:12px}
+  .match-row .side{flex:1;min-width:120px}
+  .match-row .side b{color:#1e40af}
+  .match-row .diff{color:#64748b}
+
+  .map-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .map-tools .btn{flex:1;min-width:70px}
+  .map-wrap{position:relative;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
+  #mapCanvas{display:block;width:100%;touch-action:none}
+  .map-hint{font-size:11px;color:#64748b;margin-top:6px;line-height:1.5}
+  .map-detail{margin-top:10px;border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff;font-size:12px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#475569;margin-bottom:6px}
+  .legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px}
+  .legend .dot{display:inline-block;width:9px;height:9px;border-radius:99px;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>管线测量 · 管点 / 管线 / 示意图</h1>
+  <p id="stats">井 0 座 · 已连线 0 条</p>
+</header>
+
+<main>
+  <nav class="tabs">
+    <button type="button" data-tab="well" class="active">管点录入</button>
+    <button type="button" data-tab="list">管点表</button>
+    <button type="button" data-tab="line">管线表</button>
+    <button type="button" data-tab="map">示意图</button>
+  </nav>
+
+  <!-- ========== 管点录入 ========== -->
+  <div id="wellPanel">
+    <section class="card">
+      <div id="editTip" class="edit-tip" hidden>
+        <span id="editTipText"></span>
+        <button type="button" id="editTipCancel">取消编辑</button>
+      </div>
+
+      <form id="wellForm" autocomplete="off">
+        <div class="grid">
+          <label>点号 *（唯一，可手动输入）
+            <div class="inline">
+              <input id="wcode" name="code" required placeholder="Y001">
+              <button type="button" class="icon" id="autoCodeBtn" title="自动编号">#</button>
+            </div>
+          </label>
+          <label>管线类别
+            <select id="wcat" name="category">
+              <option>雨水</option>
+              <option>污水</option>
+              <option>给水</option>
+              <option>燃气</option>
+              <option>热力</option>
+              <option>电力</option>
+              <option>通信</option>
+              <option>工业</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>点类型
+            <select name="wellType">
+              <option>检查井</option><option>直通井</option><option>三通井</option>
+              <option>四通井</option><option>转弯井</option><option>断头井</option>
+              <option>跌水井</option><option>沉泥井</option><option>阀门井</option>
+              <option>水表井</option><option>消火栓井</option><option>人井</option>
+              <option>手孔井</option><option>杆塔</option><option>标志桩</option>
+              <option>接线箱</option><option>其他</option>
+            </select>
+          </label>
+          <label>井底深度 / 埋深 (m)<input name="depth" inputmode="decimal" placeholder="如 2.85"></label>
+          <label>井盖尺寸 / 断面<input name="coverSize" placeholder="如 700×700"></label>
+          <label>井盖材质
+            <select name="coverMaterial">
+              <option>球墨铸铁</option><option>复合材料</option><option>混凝土</option>
+              <option>铸铁</option><option>其他</option>
+            </select>
+          </label>
+          <label>地面高程 (m)<input name="groundElev" inputmode="decimal" placeholder="可选"></label>
+          <label>经度<input id="wlng" name="lng" inputmode="decimal" placeholder="可粘贴"></label>
+          <label>纬度<input id="wlat" name="lat" inputmode="decimal" placeholder="可粘贴"></label>
+          <label>X(东)<input id="wx" name="x" inputmode="decimal" placeholder="测量坐标"></label>
+          <label>Y(北)<input id="wy" name="y" inputmode="decimal" placeholder="测量坐标"></label>
+          <label>备注<input name="note" placeholder="现场情况…"></label>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn ghost sm" id="gpsBtn">📍 定位</button>
+          <button type="button" class="btn ghost sm" id="pasteBtn">📋 粘贴坐标</button>
+        </div>
+
+        <div class="row" style="margin-top:6px">
+          <label class="filelabel sm">📷 拍照
+            <input type="file" id="photoCamera" accept="image/*" capture="environment" hidden>
+          </label>
+          <label class="filelabel sm">🖼️ 相册 / 选图
+            <input type="file" id="photoGallery" accept="image/*" hidden>
+          </label>
+        </div>
+
+        <div id="photoPreview" class="row" style="margin-top:6px">
+          <span class="meta">未选择照片</span>
+        </div>
+
+        <!-- 分支 -->
+        <div class="branch-box">
+          <div class="branch-head">
+            <span>本井分支（只属于本井）</span>
+            <span class="meta" id="branchCount">0 个分支</span>
+          </div>
+          <div class="branch-note">
+            分支号 fz1、fz2… 仅在本井内编号，点号仍是本井唯一井号（如 Y001）。管顶/管底深度均为本井这一端手动录入；连接成线在“管线表”里完成。
+          </div>
+
+          <div class="mini-wrap">
+            <canvas id="wellMiniCanvas"></canvas>
+          </div>
+
+          <div id="branchList" class="branch-list"></div>
+
+          <button type="button" class="btn ghost sm" id="addBranchBtn" style="margin-top:8px">＋ 添加分支</button>
+
+          <div id="branchForm" class="branch-form" hidden>
+            <div class="grid">
+              <label>分支号
+                <input id="bCode" placeholder="fz1">
+              </label>
+              <label>方向
+                <select id="bDir">
+                  <option>北</option><option>东北</option><option>东</option><option>东南</option>
+                  <option>南</option><option>西南</option><option>西</option><option>西北</option>
+                  <option>上</option><option>下</option>
+                </select>
+              </label>
+              <label>方位角 (°)
+                <div class="inline">
+                  <input id="bBearing" inputmode="decimal" placeholder="0-359">
+                  <button type="button" class="icon" id="compassBtn" title="读取指南针">🧭</button>
+                </div>
+              </label>
+              <label>本井管顶深度 (m)<input id="bTop" inputmode="decimal" placeholder="如 1.20"></label>
+              <label>本井管底深度 (m)<input id="bBottom" inputmode="decimal" placeholder="如 2.55"></label>
+              <label>管径 (mm)<input id="bDia" inputmode="decimal" placeholder="如 300"></label>
+              <label>材质
+                <select id="bMat">
+                  <option>混凝土</option><option>HDPE</option><option>PE</option>
+                  <option>PVC</option><option>球墨铸铁</option><option>铸铁</option>
+                  <option>钢管</option><option>其他</option>
+                </select>
+              </label>
+              <label>流向
+                <select id="bFlow">
+                  <option>出</option><option>进</option><option>无</option>
+                </select>
+              </label>
+              <label>备注 / 对端暂记<input id="bNote" placeholder="可写未知或目测去向"></label>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="btn primary sm" id="saveBranchBtn">添加到本井分支</button>
+              <button type="button" class="btn ghost sm" id="cancelBranchBtn">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <button type="submit" class="btn primary" id="submitBtn">保存该井</button>
+          <button type="button" class="btn ghost" id="cancelBtn" hidden>取消编辑</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ========== 管点表 ========== -->
+  <div id="listPanel" hidden>
+    <section class="card">
+      <div class="row" style="margin-bottom:8px">
+        <input id="search" placeholder="搜索点号 / 类别 / 点类型…" style="flex:2">
+        <button class="btn ghost sm" id="exportWellsBtn">导出管点 CSV</button>
+        <button class="btn danger sm" id="clearWellsBtn">清空</button>
+      </div>
+      <div class="count" id="wellCount"></div>
+      <div id="wellList"></div>
+    </section>
+  </div>
+
+  <!-- ========== 管线表 ========== -->
+  <div id="linePanel" hidden>
+    <section class="card">
+      <div class="match-box">
+        <div class="match-title">分支连接成线（只配对，不改各井分支数据）</div>
+
+        <div class="row" style="margin-bottom:8px">
+          <label>起点分支
+            <select id="pairFrom"></select>
+          </label>
+          <label>终点分支
+            <select id="pairTo"></select>
+          </label>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary sm" id="connectBtn">连接成线</button>
+        </div>
+
+        <div style="margin-top:10px;font-size:12px;font-weight:600;color:#0369a1">
+          相对方向推荐（东↔西、南↔北等，点连接后生成线）
+        </div>
+        <div id="matchList" style="margin-top:6px"></div>
+      </div>
+
+      <div class="row" style="margin-bottom:8px">
+        <input id="lsearch" placeholder="搜索线号 / 起点 / 终点 / 类别…" style="flex:2">
+        <button class="btn ghost sm" id="exportLinesBtn">导出管线 CSV</button>
+      </div>
+      <div class="count" id="lineCount"></div>
+      <div id="lineList"></div>
+    </section>
+  </div>
+
+  <!-- ========== 示意图 ========== -->
+  <div id="mapPanel" hidden>
+    <section class="card">
+      <div class="map-tools">
+        <button type="button" class="btn ghost sm" id="mapZoomIn">＋ 放大</button>
+        <button type="button" class="btn ghost sm" id="mapZoomOut">－ 缩小</button>
+        <button type="button" class="btn ghost sm" id="mapFitBtn">适应</button>
+        <button type="button" class="btn primary sm" id="mapExportBtn">💾 存示意图</button>
+      </div>
+
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>已连接线</span>
+        <span><i style="border-top:2px dashed #f59e0b;background:transparent"></i>本井待连接分支</span>
+        <span><span class="dot" style="background:#2563eb"></span>雨水</span>
+        <span><span class="dot" style="background:#7c3aed"></span>污水</span>
+        <span><span class="dot" style="background:#0284c7"></span>给水</span>
+      </div>
+
+      <div class="map-wrap" id="mapWrap">
+        <canvas id="mapCanvas"></canvas>
+      </div>
+      <div class="map-hint">
+        单指拖动平移，双指捏合缩放；点击井位查看详情。无坐标时按分支方向/方位角自动推算相对位置。
+      </div>
+      <div id="mapDetail" class="map-detail">点击图上的井位查看详情</div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const LS_KEY = 'pipe_v5';
+  const OLD_KEY = 'pipe_v4';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let state = { wells: [], links: [] };
+  let editingWellId = null;
+  let editingBranchIdx = -1;
+  let pendingPhoto = null;
+  let pendingPhotoName = '';
+  let branches = [];
+  let codeIsAuto = true;
+
+  // 示意图状态
+  let mapView = { scale: 1, tx: 0, ty: 0 };
+  let mapBasePos = {};
+  let mapScreenPos = {};
+  let selectedMapWellId = null;
+
+  /* ---------- 存取 ---------- */
+  function load() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        state = JSON.parse(raw);
+      } else {
+        const oldRaw = localStorage.getItem(OLD_KEY);
+        if (oldRaw) {
+          const old = JSON.parse(oldRaw);
+          state = { wells: old.wells || [], links: old.links || [] };
+        }
+      }
+    } catch (e) { state = { wells: [], links: [] }; }
+    if (!Array.isArray(state.wells)) state.wells = [];
+    if (!Array.isArray(state.links)) state.links = [];
+    // 兼容旧数据，补齐分支号
+    state.wells.forEach(w => {
+      (w.branches || []).forEach((b, i) => {
+        if (!b.branchCode) b.branchCode = 'fz' + (i + 1);
+      });
+    });
+  }
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch (e) { alert('本地存储已满，请先导出后清理部分照片。'); }
+  }
+
+  /* ---------- 工具 ---------- */
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function fmt(iso) {
+    if (!iso) return '';
+    const d = new Date(iso), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function catPrefix(cat) {
+    if (!cat) return 'P';
+    if (cat.indexOf('给') >= 0) return 'J';
+    if (cat.indexOf('雨') >= 0) return 'Y';
+    if (cat.indexOf('污') >= 0) return 'W';
+    if (cat.indexOf('燃') >= 0) return 'R';
+    if (cat.indexOf('热') >= 0) return 'H';
+    if (cat.indexOf('电') >= 0) return 'D';
+    if (cat.indexOf('通') >= 0) return 'T';
+    if (cat.indexOf('工') >= 0) return 'G';
+    return 'X';
+  }
+  function catColor(cat) {
+    if (!cat) return '#64748b';
+    if (cat.indexOf('给') >= 0) return '#0284c7';
+    if (cat.indexOf('雨') >= 0) return '#2563eb';
+    if (cat.indexOf('污') >= 0) return '#7c3aed';
+    if (cat.indexOf('燃') >= 0) return '#dc2626';
+    if (cat.indexOf('热') >= 0) return '#ea580c';
+    if (cat.indexOf('电') >= 0) return '#ca8a04';
+    if (cat.indexOf('通') >= 0) return '#16a34a';
+    if (cat.indexOf('工') >= 0) return '#475569';
+    return '#64748b';
+  }
+  function nextWellCode(cat) {
+    const prefix = catPrefix(cat);
+    let max = 0;
+    state.wells.forEach(w => {
+      const m = new RegExp('^' + prefix + '(\\d+)$').exec(w.code || '');
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return prefix + String(max + 1).padStart(3, '0');
+  }
+  function nextLineCode(cat, existing) {
+    const prefix = catPrefix(cat) + '-L';
+    let max = 0;
+    (existing || []).forEach(l => {
+      const m = new RegExp('^' + prefix + '(\\d+)$').exec(l.code || '');
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return prefix + String(max + 1).padStart(3, '0');
+  }
+  function nextBranchCode() {
+    let max = 0;
+    branches.forEach(b => {
+      const m = /^fz(\d+)$/i.exec(b.branchCode || '');
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return 'fz' + (max + 1);
+  }
+  function compress(file, maxSize = 720, quality = 0.6) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const scale = Math.min(1, maxSize / Math.max(w, h));
+        w = Math.round(w * scale); h = Math.round(h * scale);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片读取失败')); };
+      img.src = url;
+    });
+  }
+  function saveDataUrlAsFile(dataUrl, name) {
+    const clean = String(name || 'photo')
+      .replace(/[\\/:*?"<>|]/g, '_')
+      .replace(/\.(jpg|jpeg|png)$/i, '') || 'photo';
+    const filename = clean + '.jpg';
+    fetch(dataUrl).then(res => res.blob()).then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }).catch(() => {
+      const a = document.createElement('a');
+      a.href = dataUrl; a.download = filename; a.click();
+    });
+  }
+  function defaultPhotoName() {
+    const code = ($('#wcode').value || '').trim() || '井';
+    return code + '_1';
+  }
+  function haversine(lng1, lat1, lng2, lat2) {
+    const R = 6371000, rad = d => d * Math.PI / 180;
+    const dLat = rad(lat2 - lat1), dLng = rad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function distanceBetween(a, b) {
+    if (!a || !b) return NaN;
+    const ax = parseFloat(a.x), ay = parseFloat(a.y);
+    const bx = parseFloat(b.x), by = parseFloat(b.y);
+    if (!isNaN(ax) && !isNaN(ay) && !isNaN(bx) && !isNaN(by)) {
+      return Math.hypot(bx - ax, by - ay);
+    }
+    const alng = parseFloat(a.lng), alat = parseFloat(a.lat);
+    const blng = parseFloat(b.lng), blat = parseFloat(b.lat);
+    if (!isNaN(alng) && !isNaN(alat) && !isNaN(blng) && !isNaN(blat)) {
+      return haversine(alng, alat, blng, blat);
+    }
+    return NaN;
+  }
+
+  /* ---------- 方位角 ---------- */
+  const DIR_ANGLE = { '北': 0, '东北': 45, '东': 90, '东南': 135, '南': 180, '西南': 225, '西': 270, '西北': 315 };
+  function angleToDir(angle) {
+    let best = null, bestDiff = 999;
+    for (const [name, a] of Object.entries(DIR_ANGLE)) {
+      let diff = Math.abs(angle - a);
+      if (diff > 180) diff = 360 - diff;
+      if (diff < bestDiff) { bestDiff = diff; best = name; }
+    }
+    return best;
+  }
+  function branchAngle(b) {
+    if (!b) return null;
+    if (b.bearing != null && b.bearing !== '' && !isNaN(parseFloat(b.bearing))) {
+      return ((parseFloat(b.bearing) % 360) + 360) % 360;
+    }
+    if (DIR_ANGLE[b.dir] != null) return DIR_ANGLE[b.dir];
+    return null;
+  }
+
+  /* ---------- 指南针 ---------- */
+  function readCompass() {
+    return new Promise(resolve => {
+      if (!window.DeviceOrientationEvent) { resolve(null); return; }
+      let done = false;
+      const finish = h => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('deviceorientationabsolute', handler, true);
+        window.removeEventListener('deviceorientation', handler, true);
+        resolve(h);
+      };
+      const handler = e => {
+        let h = null;
+        if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+          h = e.webkitCompassHeading;
+        } else if (typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+          h = (360 - e.alpha) % 360;
+        }
+        if (h != null) finish(h);
+      };
+      const start = () => {
+        window.addEventListener('deviceorientationabsolute', handler, true);
+        window.addEventListener('deviceorientation', handler, true);
+        setTimeout(() => finish(null), 1800);
+      };
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(p => {
+          if (p === 'granted') start(); else finish(null);
+        }).catch(() => finish(null));
+      } else {
+        start();
+      }
+    });
+  }
+
+  /* ---------- 坐标解析 ---------- */
+  function parseCoords(text) {
+    if (!text) return null;
+    let s = String(text).replace(/[，、;；]/g, ',').trim();
+    let m = /lat[=:]\s*(-?\d+(?:\.\d+)?)[^\d-]+lng[=:]\s*(-?\d+(?:\.\d+)?)/i.exec(s);
+    if (m) return { lng: m[2], lat: m[1] };
+    m = /(?:position|location)[=:]\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i.exec(s);
+    if (m) return { lng: m[1], lat: m[2] };
+    const nums = s.match(/-?\d+(?:\.\d+)?/g);
+    if (!nums || nums.length < 2) return null;
+    const a = parseFloat(nums[0]), b = parseFloat(nums[1]);
+    if (Math.abs(a) >= 73 && Math.abs(a) <= 136 && Math.abs(b) >= 3 && Math.abs(b) <= 54) {
+      return { lng: nums[0], lat: nums[1] };
+    }
+    if (Math.abs(b) >= 73 && Math.abs(b) <= 136 && Math.abs(a) >= 3 && Math.abs(a) <= 54) {
+      return { lng: nums[1], lat: nums[0] };
+    }
+    return { lng: nums[0], lat: nums[1] };
+  }
+
+  function updateStats() {
+    const connected = state.links.length;
+    $('#stats').textContent = `井 ${state.wells.length} 座 · 已连线 ${connected} 条`;
+  }
+  function refreshMapIfVisible() {
+    if (!$('#mapPanel').hidden) renderMap();
+  }
+
+  /* ---------- 本井分支小图 ---------- */
+  function drawWellMini() {
+    const canvas = $('#wellMiniCanvas');
+    if (!canvas) return;
+    const cssW = Math.max(canvas.clientWidth || 300, 240);
+    const cssH = 210;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    // 背景
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    const cx = cssW / 2, cy = cssH / 2 + 6;
+    const code = ($('#wcode').value || '').trim() || '井';
+    const cat = $('#wcat').value;
+
+    // 北向标
+    ctx.save();
+    ctx.strokeStyle = '#94a3b8'; ctx.fillStyle = '#64748b';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(18, 32); ctx.lineTo(18, 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(18, 10); ctx.lineTo(14, 18); ctx.lineTo(22, 18); ctx.closePath(); ctx.fill();
+    ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('北', 18, 44);
+    ctx.restore();
+
+    // 合并已保存分支 + 正在编辑的草稿
+    const list = branches.slice();
+    if (!$('#branchForm').hidden) {
+      const draft = readBranchForm();
+      if (draft.dir || draft.bearing || draft.branchCode) {
+        list.push(draft);
+      }
+    }
+
+    // 画分支
+    list.forEach((b, i) => {
+      const angle = branchAngle(b);
+      const codeB = b.branchCode || ('fz' + (i + 1));
+      const isDraft = (!$('#branchForm').hidden) && i === list.length - 1 && draftWasPushed(list);
+      let rad;
+      if (angle == null) {
+        // 上/下等
+        return drawVerticalBranch(ctx, cx, cy, b, codeB, isDraft);
+      }
+      rad = angle * Math.PI / 180;
+      const dx = Math.sin(rad), dy = -Math.cos(rad);
+      const r0 = 19, r1 = 60;
+      const x1 = cx + dx * r0, y1 = cy + dy * r0;
+      const x2 = cx + dx * r1, y2 = cy + dy * r1;
+
+      ctx.save();
+      ctx.strokeStyle = isDraft ? '#0ea5e9' : '#2563eb';
+      ctx.lineWidth = 2;
+      if (!isDraft && !isBranchConnectedInEditing(codeB)) {
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#f59e0b';
+      }
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.setLineDash([]);
+      // 箭头
+      drawArrowHead(ctx, x1, y1, x2, y2, 7, ctx.strokeStyle);
+      ctx.restore();
+
+      // 标签
+      const dir = b.dir || (angle != null ? angleToDir(angle) : '');
+      const angTxt = angle != null ? `${Math.round(angle)}°` : '';
+      const lx = cx + dx * (r1 + 12), ly = cy + dy * (r1 + 12);
+      ctx.save();
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = dx > 0.3 ? 'left' : (dx < -0.3 ? 'right' : 'center');
+      ctx.textBaseline = dy > 0.5 ? 'top' : (dy < -0.5 ? 'bottom' : 'middle');
+      const title = `${codeB} ${dir}${angTxt ? ' ' + angTxt : ''}`;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText(title, lx, ly);
+      const bottom = (b.pipeBottom != null && b.pipeBottom !== '') ? `底${b.pipeBottom}` : '';
+      const top = (b.pipeTop != null && b.pipeTop !== '') ? `顶${b.pipeTop}` : '';
+      const sub = [top, bottom].filter(Boolean).join('/');
+      if (sub) {
+        ctx.font = '9px sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(sub, lx, ly + (dy >= 0 ? 13 : -13));
+      }
+      ctx.restore();
+    });
+
+    // 井圆
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.fillStyle = catColor(cat);
+    ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = '#cbd5e1'; ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold ' + (code.length > 5 ? 9 : 11) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(code, cx, cy);
+    ctx.restore();
+  }
+
+  function draftWasPushed(list) {
+    return !$('#branchForm').hidden && list.length > branches.length;
+  }
+  function isBranchConnectedInEditing(codeB) {
+    if (!editingWellId) return false;
+    return state.links.some(l =>
+      (l.fromWellId === editingWellId && l.fromBranchCode === codeB) ||
+      (l.toWellId === editingWellId && l.toBranchCode === codeB)
+    );
+  }
+  function drawVerticalBranch(ctx, cx, cy, b, codeB, isDraft) {
+    ctx.save();
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = isDraft ? '#0ea5e9' : '#92400e';
+    ctx.textAlign = 'center';
+    const dirTxt = b.dir === '下' ? '↓下' : '↑上';
+    const bottom = (b.pipeBottom != null && b.pipeBottom !== '') ? `底${b.pipeBottom}` : '';
+    ctx.fillText(`${codeB} ${dirTxt} ${bottom}`, cx, cy + (b.dir === '下' ? 42 : -34));
+    ctx.restore();
+  }
+
+  /* ---------- 分支渲染 ---------- */
+  function branchText(b) {
+    const parts = [];
+    const dirStr = (b.dir || '-') + (b.bearing != null && b.bearing !== '' ? ` ${b.bearing}°` : '');
+    parts.push(dirStr);
+    if (b.pipeTop !== '' && b.pipeTop != null) parts.push('顶' + b.pipeTop);
+    if (b.pipeBottom !== '' && b.pipeBottom != null) parts.push('底' + b.pipeBottom);
+    if (b.diameter) parts.push('DN' + b.diameter);
+    if (b.material) parts.push(b.material);
+    parts.push(b.flow === '进' ? '进' : (b.flow === '无' ? '无流向' : '出'));
+    if (b.note) parts.push('注:' + b.note);
+    return parts.join(' ');
+  }
+  function renderBranches() {
+    const box = $('#branchList');
+    if (!branches.length) {
+      box.innerHTML = '<div class="meta">还没有分支，点下方“添加分支”</div>';
+    } else {
+      box.innerHTML = branches.map((b, i) => `
+        <div class="branch-item" data-idx="${i}">
+          <div class="branch-main">
+            <div class="branch-title">${esc(b.branchCode || 'fz?')} · ${esc(b.dir || '-')}</div>
+            <div class="branch-sub">${esc(branchText(b))}</div>
+          </div>
+          <button type="button" class="icon" data-bact="edit" data-idx="${i}" title="编辑">✎</button>
+          <button type="button" class="icon" data-bact="del" data-idx="${i}" title="删除">×</button>
+        </div>`).join('');
+    }
+    $('#branchCount').textContent = `${branches.length} 个分支`;
+    drawWellMini();
+  }
+
+  /* ---------- 分支表单 ---------- */
+  function showBranchForm(isEdit) {
+    $('#branchForm').hidden = false;
+    $('#saveBranchBtn').textContent = isEdit ? '更新本井分支' : '添加到本井分支';
+    drawWellMini();
+  }
+  function hideBranchForm() {
+    $('#branchForm').hidden = true;
+    editingBranchIdx = -1;
+    $('#bCode').value = '';
+    $('#bDir').value = '北';
+    $('#bBearing').value = '';
+    $('#bTop').value = '';
+    $('#bBottom').value = '';
+    $('#bDia').value = '';
+    $('#bMat').value = '混凝土';
+    $('#bFlow').value = '出';
+    $('#bNote').value = '';
+    drawWellMini();
+  }
+  function fillBranchForm(b) {
+    $('#bCode').value = b.branchCode || '';
+    $('#bDir').value = b.dir || '北';
+    $('#bBearing').value = (b.bearing == null) ? '' : b.bearing;
+    $('#bTop').value = b.pipeTop || '';
+    $('#bBottom').value = b.pipeBottom || '';
+    $('#bDia').value = b.diameter || '';
+    $('#bMat').value = b.material || '混凝土';
+    $('#bFlow').value = b.flow || '出';
+    $('#bNote').value = b.note || '';
+  }
+  function readBranchForm() {
+    return {
+      branchCode: $('#bCode').value.trim(),
+      dir: $('#bDir').value,
+      bearing: $('#bBearing').value.trim(),
+      pipeTop: $('#bTop').value.trim(),
+      pipeBottom: $('#bBottom').value.trim(),
+      diameter: $('#bDia').value.trim(),
+      material: $('#bMat').value,
+      flow: $('#bFlow').value,
+      note: $('#bNote').value.trim()
+    };
+  }
+
+  /* ---------- 方向 / 方位角联动 ---------- */
+  $('#bDir').addEventListener('change', () => {
+    const dir = $('#bDir').value;
+    const a = DIR_ANGLE[dir];
+    if (a != null) $('#bBearing').value = a;
+    else $('#bBearing').value = '';
+    drawWellMini();
+  });
+
+  $('#bBearing').addEventListener('input', () => {
+    const v = parseFloat($('#bBearing').value);
+    if (isNaN(v)) { drawWellMini(); return; }
+    const dir = angleToDir((v + 360) % 360);
+    if (DIR_ANGLE[dir] != null) $('#bDir').value = dir;
+    drawWellMini();
+  });
+
+  ['#bCode', '#bTop', '#bBottom'].forEach(sel => {
+    $(sel).addEventListener('input', drawWellMini);
+  });
+
+  $('#compassBtn').onclick = async () => {
+    const btn = $('#compassBtn');
+    btn.textContent = '…';
+    const h = await readCompass();
+    btn.textContent = '🧭';
+    if (h == null) {
+      alert('指南针不可用：需 HTTPS 并授权方向权限，可手动选方向或填方位角');
+      return;
+    }
+    const bearing = ((h % 360) + 360) % 360;
+    $('#bBearing').value = bearing.toFixed(0);
+    const dirName = angleToDir(bearing);
+    if (DIR_ANGLE[dirName] != null) $('#bDir').value = dirName;
+    drawWellMini();
+  };
+
+  /* ---------- 分支按钮 ---------- */
+  $('#addBranchBtn').onclick = () => {
+    editingBranchIdx = -1;
+    hideBranchForm();
+    showBranchForm(false);
+    $('#bCode').value = nextBranchCode();
+    drawWellMini();
+  };
+  $('#cancelBranchBtn').onclick = hideBranchForm;
+
+  $('#saveBranchBtn').onclick = () => {
+    const b = readBranchForm();
+    if (!b.branchCode) b.branchCode = nextBranchCode();
+    if (!/^fz\d+$/i.test(b.branchCode)) {
+      if (!confirm('建议分支号使用 fz1、fz2 这种格式，仍要保存吗？')) return;
+    }
+    const dup = branches.findIndex((x, i) => i !== editingBranchIdx &&
+      String(x.branchCode).toLowerCase() === b.branchCode.toLowerCase());
+    if (dup >= 0) {
+      alert('本井已有相同分支号，请换一个');
+      return;
+    }
+    if (editingBranchIdx >= 0) branches[editingBranchIdx] = b;
+    else branches.push(b);
+    hideBranchForm();
+    renderBranches();
+  };
+
+  $('#branchList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-bact]');
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.idx, 10);
+    if (btn.dataset.bact === 'del') {
+      if (!confirm(`删除本井分支 ${branches[idx]?.branchCode || ''}？相关连线也会解除。`)) return;
+      branches.splice(idx, 1);
+      if (editingBranchIdx === idx) hideBranchForm();
+      else if (editingBranchIdx > idx) editingBranchIdx--;
+      renderBranches();
+    } else {
+      const b = branches[idx];
+      if (!b) return;
+      fillBranchForm(b);
+      editingBranchIdx = idx;
+      showBranchForm(true);
+      drawWellMini();
+    }
+  });
+
+  /* ---------- 点表单 ---------- */
+  const WFIELDS = ['code','category','wellType','depth','coverSize','coverMaterial',
+                   'groundElev','lng','lat','x','y','note'];
+
+  function renderPhotoPreview() {
+    const box = $('#photoPreview');
+    if (!pendingPhoto) { box.innerHTML = '<span class="meta">未选择照片</span>'; return; }
+    const name = pendingPhotoName || defaultPhotoName();
+    box.innerHTML = `
+      <img src="${pendingPhoto}" class="thumb" alt="">
+      <div class="grow">
+        <label>照片名称（默认按点号命名，可修改）
+          <input id="photoNameInput" name="photoName" value="${esc(name)}">
+        </label>
+      </div>
+      <button type="button" class="btn ghost sm" id="savePhotoBtn" style="flex:none">💾 存手机</button>
+      <button type="button" class="btn ghost sm" id="rmPhoto" style="flex:none">移除</button>`;
+    $('#photoNameInput').addEventListener('input', e => { pendingPhotoName = e.target.value; });
+    $('#savePhotoBtn').onclick = () => {
+      const n = ($('#photoNameInput').value || defaultPhotoName()).trim();
+      saveDataUrlAsFile(pendingPhoto, n);
+    };
+    $('#rmPhoto').onclick = () => {
+      pendingPhoto = null;
+      pendingPhotoName = '';
+      $('#photoCamera').value = '';
+      $('#photoGallery').value = '';
+      renderPhotoPreview();
+    };
+  }
+
+  function showEditTip(text) { $('#editTipText').textContent = text; $('#editTip').hidden = false; }
+  function hideEditTip() { $('#editTip').hidden = true; }
+
+  function resetWellForm() {
+    editingWellId = null;
+    pendingPhoto = null;
+    pendingPhotoName = '';
+    branches = [];
+    $('#wellForm').reset();
+    $('#wcat').value = '雨水';
+    codeIsAuto = true;
+    $('#wcode').value = nextWellCode('雨水');
+    $('#photoCamera').value = '';
+    $('#photoGallery').value = '';
+    hideBranchForm();
+    renderBranches();
+    renderPhotoPreview();
+    hideEditTip();
+    $('#submitBtn').textContent = '保存该井';
+    $('#cancelBtn').hidden = true;
+  }
+
+  function startEditWell(id) {
+    const w = state.wells.find(x => x.id === id);
+    if (!w) { alert('找不到该井'); return; }
+    editingWellId = id;
+    pendingPhoto = w.photo || null;
+    pendingPhotoName = w.photoName || '';
+    branches = (w.branches || []).map((b, i) => Object.assign({
+      branchCode: b.branchCode || ('fz' + (i + 1))
+    }, b));
+    codeIsAuto = false;
+
+    const f = $('#wellForm');
+    WFIELDS.forEach(k => {
+      const el = f.elements.namedItem(k);
+      if (el) el.value = w[k] || '';
+    });
+
+    renderBranches();
+    renderPhotoPreview();
+    showEditTip(`正在编辑井：${w.code}，修改后点“更新该井”保存`);
+    $('#submitBtn').textContent = '更新该井';
+    $('#cancelBtn').hidden = false;
+    hideBranchForm();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $('#editTipCancel').onclick = resetWellForm;
+  $('#cancelBtn').onclick = resetWellForm;
+
+  $('#wcode').addEventListener('input', () => { codeIsAuto = false; drawWellMini(); });
+
+  $('#autoCodeBtn').onclick = () => {
+    codeIsAuto = true;
+    $('#wcode').value = nextWellCode($('#wcat').value);
+    drawWellMini();
+  };
+
+  $('#wcat').addEventListener('change', () => {
+    if (codeIsAuto && !editingWellId) {
+      $('#wcode').value = nextWellCode($('#wcat').value);
+    }
+    drawWellMini();
+  });
+
+  $('#wellForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const data = {};
+    for (const [k, v] of fd.entries()) data[k] = String(v).trim();
+    if (!data.code) { alert('请填写点号'); $('#wcode').focus(); return; }
+
+    for (let i = 0; i < branches.length; i++) {
+      if (!branches[i].branchCode) { alert(`第 ${i + 1} 个分支缺少分支号`); return; }
+    }
+
+    const dup = state.wells.find(w => w.code === data.code && w.id !== editingWellId);
+    if (dup && !confirm(`点号 ${data.code} 已存在，仍要保存吗？`)) return;
+
+    const photoNameVal = pendingPhoto
+      ? String(fd.get('photoName') || pendingPhotoName || defaultPhotoName()).trim()
+      : '';
+    delete data.photoName;
+
+    let savedWell;
+    if (editingWellId) {
+      const w = state.wells.find(x => x.id === editingWellId);
+      if (!w) { alert('该井已不存在'); resetWellForm(); return; }
+      Object.assign(w, data, {
+        photoName: photoNameVal,
+        branches: branches.map(b => Object.assign({}, b)),
+        photo: pendingPhoto,
+        updatedAt: new Date().toISOString()
+      });
+      savedWell = w;
+    } else {
+      savedWell = Object.assign({
+        id: uid(),
+        createdAt: new Date().toISOString(),
+        photoName: photoNameVal,
+        photo: pendingPhoto,
+        branches: branches.map(b => Object.assign({}, b))
+      }, data);
+      state.wells.push(savedWell);
+    }
+
+    const validBranchCodes = new Set(savedWell.branches.map(b => b.branchCode));
+    state.links = state.links.filter(l => {
+      if (l.fromWellId === savedWell.id && !validBranchCodes.has(l.fromBranchCode)) return false;
+      if (l.toWellId === savedWell.id && !validBranchCodes.has(l.toBranchCode)) return false;
+      return true;
+    });
+
+    save();
+    resetWellForm();
+    renderWells();
+    renderPairOptions();
+    renderLines();
+    updateStats();
+    refreshMapIfVisible();
+  });
+
+  /* ---------- 管点列表 ---------- */
+  function renderWells() {
+    const kw = ($('#search').value || '').trim().toLowerCase();
+    const arr = state.wells.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const list = arr.filter(w => !kw ||
+      [w.code, w.category, w.wellType, w.note].join(' ').toLowerCase().includes(kw));
+
+    $('#wellCount').textContent = `共 ${state.wells.length} 座井` + (kw ? `，匹配 ${list.length} 座` : '');
+    if (!list.length) {
+      $('#wellList').innerHTML = '<div class="empty">暂无数据，先去“管点录入”收井</div>';
+      return;
+    }
+    $('#wellList').innerHTML = list.map(w => {
+      const bs = w.branches || [];
+      const meta = [
+        `井深 ${w.depth || '-'}m`,
+        `井盖 ${w.coverSize || '-'}`,
+        `${bs.length} 分支`,
+        w.photoName ? `照片：${w.photoName}` : ''
+      ].filter(Boolean).join(' · ');
+      const branchStr = bs.map((b, i) => {
+        const bc = b.branchCode || ('fz' + (i + 1));
+        return `${bc} ${branchText(b)}`;
+      }).join('；');
+      return `<div class="item" data-id="${w.id}">
+        ${w.photo ? `<img class="thumb" src="${w.photo}" alt="">` : ''}
+        <div class="grow">
+          <div class="item-title">
+            ${esc(w.code)}
+            <span class="tag">${esc(w.category || '-')}</span>
+            ${w.wellType ? `<span class="tag2">${esc(w.wellType)}</span>` : ''}
+          </div>
+          <div class="meta">${esc(meta)}</div>
+          ${branchStr ? `<div class="meta">本井分支：${esc(branchStr)}</div>` : ''}
+          ${w.note ? `<div class="meta">备注：${esc(w.note)}</div>` : ''}
+          <div class="time">${fmt(w.createdAt)}</div>
+        </div>
+        <div class="acts">
+          <button type="button" class="icon" data-act="edit" title="编辑">✎</button>
+          <button type="button" class="icon" data-act="del" title="删除">🗑</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#wellList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const item = btn.closest('.item');
+    if (!item) return;
+    const id = item.dataset.id;
+
+    if (btn.dataset.act === 'edit') {
+      startEditWell(id);
+      switchTab('well');
+    } else {
+      const w = state.wells.find(x => x.id === id);
+      if (w && confirm(`确定删除井 ${w.code} ？相关连线也会解除。`)) {
+        state.wells = state.wells.filter(x => x.id !== id);
+        state.links = state.links.filter(l => l.fromWellId !== id && l.toWellId !== id);
+        save();
+        renderWells();
+        renderPairOptions();
+        renderLines();
+        updateStats();
+        if (editingWellId === id) resetWellForm();
+        refreshMapIfVisible();
+      }
+    }
+  });
+
+  /* ---------- 分支与连线辅助 ---------- */
+  function getWell(id) { return state.wells.find(w => w.id === id); }
+  function getBranch(wellId, code) {
+    const w = getWell(wellId);
+    if (!w) return null;
+    return (w.branches || []).find(b => b.branchCode === code) || null;
+  }
+  function allBranches() {
+    const out = [];
+    state.wells.forEach(w => {
+      (w.branches || []).forEach((b, i) => {
+        out.push({
+          wellId: w.id,
+          wellCode: w.code,
+          category: w.category || '',
+          branchCode: b.branchCode || ('fz' + (i + 1)),
+          branch: b,
+          angle: branchAngle(b)
+        });
+      });
+    });
+    return out;
+  }
+  function branchLinkedKeySet() {
+    const set = new Set();
+    state.links.forEach(l => {
+      set.add(l.fromWellId + '|' + l.fromBranchCode);
+      set.add(l.toWellId + '|' + l.toBranchCode);
+    });
+    return set;
+  }
+  function linkLabel(wellCode, branchCode, b) {
+    if (!b) return `${wellCode} · ${branchCode}（已删除）`;
+    const dir = b.dir || '';
+    const ang = branchAngle(b);
+    const angTxt = ang == null ? '' : ` ${ang.toFixed(0)}°`;
+    return `${wellCode} · ${branchCode} · ${dir}${angTxt}`;
+  }
+  function getLinkLength(l) {
+    if (l.length != null && l.length !== '' && !isNaN(parseFloat(l.length))) {
+      return parseFloat(l.length).toFixed(2);
+    }
+    const fw = getWell(l.fromWellId), tw = getWell(l.toWellId);
+    if (!fw || !tw) return '';
+    const d = distanceBetween(fw, tw);
+    return isNaN(d) ? '' : d.toFixed(2);
+  }
+
+  function renderPairOptions() {
+    const selFrom = $('#pairFrom');
+    const selTo = $('#pairTo');
+    const all = allBranches();
+    const linked = branchLinkedKeySet();
+    const html = ['<option value="">请选择分支</option>'].concat(
+      all.map(it => {
+        const isLinked = linked.has(it.wellId + '|' + it.branchCode);
+        return `<option value="${it.wellId}|${it.branchCode}">${esc(linkLabel(it.wellCode, it.branchCode, it.branch))}${isLinked ? '（已连）' : ''}</option>`;
+      })
+    ).join('');
+    selFrom.innerHTML = html;
+    selTo.innerHTML = html;
+    renderMatchList(all, linked);
+  }
+
+  function getMatchCandidates(all, linked) {
+    const unlinked = all.filter(it => !linked.has(it.wellId + '|' + it.branchCode));
+    const pairs = [];
+    for (let i = 0; i < unlinked.length; i++) {
+      for (let j = i + 1; j < unlinked.length; j++) {
+        const a = unlinked[i], b = unlinked[j];
+        if (a.wellId === b.wellId) continue;
+        if (a.category !== b.category) continue;
+        if (a.angle == null || b.angle == null) continue;
+        let diff = Math.abs(a.angle - b.angle);
+        if (diff > 180) diff = 360 - diff;
+        const oppositeDiff = Math.abs(diff - 180);
+        if (oppositeDiff <= 45) {
+          const wa = getWell(a.wellId), wb = getWell(b.wellId);
+          const dist = distanceBetween(wa, wb);
+          pairs.push({ a, b, oppositeDiff, dist });
+        }
+      }
+    }
+    pairs.sort((x, y) => {
+      if (x.oppositeDiff !== y.oppositeDiff) return x.oppositeDiff - y.oppositeDiff;
+      const dx = isNaN(x.dist) ? 1e12 : x.dist;
+      const dy = isNaN(y.dist) ? 1e12 : y.dist;
+      return dx - dy;
+    });
+    return pairs.slice(0, 12);
+  }
+
+  function renderMatchList(all, linked) {
+    const box = $('#matchList');
+    const pairs = getMatchCandidates(all || allBranches(), linked || branchLinkedKeySet());
+    if (!pairs.length) {
+      box.innerHTML = '<div class="meta">暂无相对方向（差约 180°）的同类别未连分支</div>';
+      return;
+    }
+    box.innerHTML = pairs.map(p => {
+      const wa = getWell(p.a.wellId), wb = getWell(p.b.wellId);
+      const distTxt = isNaN(p.dist) ? '' : ` · 约 ${p.dist.toFixed(0)}m`;
+      const pairId = `${p.a.wellId}|${p.a.branchCode}@@${p.b.wellId}|${p.b.branchCode}`;
+      return `<div class="match-row" data-pair="${esc(pairId)}">
+        <div class="side"><b>${esc(p.a.wellCode)} · ${esc(p.a.branchCode)}</b> ${esc(p.a.branch.dir || '')} ${p.a.angle != null ? p.a.angle.toFixed(0) + '°' : ''}
+          <br><span class="diff">顶${esc(p.a.branch.pipeTop || '-')} / 底${esc(p.a.branch.pipeBottom || '-')}</span></div>
+        <div class="arrow">↔</div>
+        <div class="side"><b>${esc(p.b.wellCode)} · ${esc(p.b.branchCode)}</b> ${esc(p.b.branch.dir || '')} ${p.b.angle != null ? p.b.angle.toFixed(0) + '°' : ''}
+          <br><span class="diff">顶${esc(p.b.branch.pipeTop || '-')} / 底${esc(p.b.branch.pipeBottom || '-')}</span></div>
+        <div class="diff">反向偏差 ${p.oppositeDiff.toFixed(0)}°${distTxt}</div>
+        <button type="button" class="btn primary sm" data-connect="${esc(pairId)}">连接</button>
+      </div>`;
+    }).join('');
+  }
+
+  function parseBranchKey(key) {
+    const [wellId, branchCode] = String(key).split('|');
+    return { wellId, branchCode };
+  }
+
+  function connectBranches(fromKey, toKey) {
+    const f = parseBranchKey(fromKey);
+    const t = parseBranchKey(toKey);
+    if (!f.wellId || !f.branchCode || !t.wellId || !t.branchCode) {
+      alert('请选择起点分支和终点分支');
+      return;
+    }
+    if (f.wellId === t.wellId && f.branchCode === t.branchCode) {
+      alert('不能把自己连接到自己');
+      return;
+    }
+    if (f.wellId === t.wellId) {
+      alert('同一口井的两个分支不能直接连接成线');
+      return;
+    }
+    const fw = getWell(f.wellId), tw = getWell(t.wellId);
+    const fb = getBranch(f.wellId, f.branchCode), tb = getBranch(t.wellId, t.branchCode);
+    if (!fw || !tw || !fb || !tb) { alert('分支不存在'); return; }
+
+    const linked = branchLinkedKeySet();
+    const fromLinked = linked.has(f.wellId + '|' + f.branchCode);
+    const toLinked = linked.has(t.wellId + '|' + t.branchCode);
+    if (fromLinked || toLinked) {
+      if (!confirm('其中一个分支已经连接过，是否解除旧连接并建立新连接？')) return;
+      state.links = state.links.filter(l => {
+        const k1 = l.fromWellId + '|' + l.fromBranchCode;
+        const k2 = l.toWellId + '|' + l.toBranchCode;
+        return k1 !== f.wellId + '|' + f.branchCode &&
+               k2 !== f.wellId + '|' + f.branchCode &&
+               k1 !== t.wellId + '|' + t.branchCode &&
+               k2 !== t.wellId + '|' + t.branchCode;
+      });
+    }
+
+    let fromW = fw, fromB = fb, toW = tw, toB = tb;
+    let fromCode = f.branchCode, toCode = t.branchCode;
+    if (fb.flow === '进' && tb.flow === '出') {
+      fromW = tw; fromB = tb; toW = fw; toB = fb;
+      fromCode = t.branchCode; toCode = f.branchCode;
+    }
+
+    state.links.push({
+      id: uid(),
+      code: '',
+      category: fromW.category || fw.category || '',
+      fromWellId: fromW.id,
+      fromBranchCode: fromCode,
+      toWellId: toW.id,
+      toBranchCode: toCode,
+      swapped: false,
+      length: '',
+      note: '',
+      createdAt: new Date().toISOString()
+    });
+
+    state.links.forEach((l, idx) => {
+      if (!l.code) l.code = nextLineCode(l.category, state.links.slice(0, idx));
+    });
+
+    save();
+    renderPairOptions();
+    renderLines();
+    updateStats();
+    refreshMapIfVisible();
+  }
+
+  $('#connectBtn').onclick = () => {
+    connectBranches($('#pairFrom').value, $('#pairTo').value);
+  };
+
+  $('#matchList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-connect]');
+    if (!btn) return;
+    const pair = btn.dataset.connect.split('@@');
+    if (pair.length !== 2) return;
+    connectBranches(pair[0], pair[1]);
+  });
+
+  /* ---------- 线表 ---------- */
+  function rebuildLineRows() {
+    const rows = [];
+    const linked = branchLinkedKeySet();
+
+    state.links.forEach(l => {
+      const fw = getWell(l.fromWellId), tw = getWell(l.toWellId);
+      let fb = getBranch(l.fromWellId, l.fromBranchCode);
+      let tb = getBranch(l.toWellId, l.toBranchCode);
+      if (!fw || !tw || !fb || !tb) return;
+
+      let fromW = fw, toW = tw, fromB = fb, toB = tb;
+      let fromCode = l.fromBranchCode, toCode = l.toBranchCode;
+
+      if (l.swapped) {
+        fromW = tw; toW = fw; fromB = tb; toB = fb;
+        fromCode = l.toBranchCode; toCode = l.fromBranchCode;
+      }
+
+      rows.push({
+        kind: 'line',
+        key: 'LINK|' + l.id,
+        linkId: l.id,
+        code: l.code || '',
+        category: l.category || fromW.category || '',
+        fromWell: fromW,
+        fromBranchCode: fromCode,
+        fromBranch: fromB,
+        toWell: toW,
+        toBranchCode: toCode,
+        toBranch: toB,
+        length: getLinkLength(l),
+        note: l.note || '',
+        status: '已连接',
+        swapped: !!l.swapped
+      });
+    });
+
+    allBranches().forEach(it => {
+      if (linked.has(it.wellId + '|' + it.branchCode)) return;
+      const w = getWell(it.wellId);
+      rows.push({
+        kind: 'pending',
+        key: `PEND|${it.wellId}|${it.branchCode}`,
+        code: '',
+        category: it.category,
+        fromWell: w,
+        fromBranchCode: it.branchCode,
+        fromBranch: it.branch,
+        toWell: null,
+        toBranchCode: '',
+        toBranch: null,
+        length: '',
+        note: it.branch.note || '',
+        status: '待连接',
+        swapped: false
+      });
+    });
+
+    rows.sort((a, b) => {
+      if (a.kind !== b.kind) return a.kind === 'line' ? -1 : 1;
+      if (a.kind === 'line') return String(a.code).localeCompare(String(b.code), 'zh', { numeric: true });
+      return (String(a.fromWell?.code || '') + a.fromBranchCode)
+        .localeCompare(String(b.fromWell?.code || '') + b.fromBranchCode, 'zh', { numeric: true });
+    });
+    return rows;
+  }
+
+  function renderLines() {
+    const rows = rebuildLineRows();
+    const kw = ($('#lsearch').value || '').trim().toLowerCase();
+    const list = rows.filter(r => !kw ||
+      [r.code, r.fromWell?.code, r.toWell?.code, r.category, r.fromBranchCode, r.toBranchCode]
+        .join(' ').toLowerCase().includes(kw));
+
+    const lineCount = rows.filter(r => r.kind === 'line').length;
+    const pendingCount = rows.filter(r => r.kind === 'pending').length;
+    $('#lineCount').textContent = `已连接 ${lineCount} 条 · 待连接分支 ${pendingCount} 个`
+      + (kw ? `，匹配 ${list.length} 条` : '');
+
+    if (!list.length) {
+      $('#lineList').innerHTML = '<div class="empty">暂无管线，先在管点录入里给井添加分支，再到上方连接成线</div>';
+      return;
+    }
+
+    $('#lineList').innerHTML = list.map(r => {
+      if (r.kind === 'pending') {
+        const b = r.fromBranch || {};
+        const meta = [
+          `所属点号 ${r.fromWell?.code || '-'}`,
+          `分支 ${r.fromBranchCode}`,
+          b.dir || '',
+          b.pipeTop !== '' ? `本井管顶 ${b.pipeTop}m` : '',
+          b.pipeBottom !== '' ? `本井管底 ${b.pipeBottom}m` : '',
+          b.diameter ? `DN${b.diameter}` : '',
+          b.material || ''
+        ].filter(Boolean).join(' · ');
+        return `<div class="line-item" data-key="${esc(r.key)}">
+          <div class="line-head">
+            <span class="line-code">${esc(r.code || '待连')}</span>
+            <span class="tag">${esc(r.category || '-')}</span>
+            <span class="tag5">待连接</span>
+          </div>
+          <div class="line-route">
+            ${esc(r.fromWell?.code || '-')}<span class="tag2">${esc(r.fromBranchCode)}</span>
+            <span class="arrow">→</span> 对端未定
+          </div>
+          <div class="line-meta">${esc(meta)}</div>
+        </div>`;
+      }
+
+      const fromB = r.fromBranch || {}, toB = r.toBranch || {};
+      const meta = [
+        fromB.diameter ? `DN${fromB.diameter}` : (toB.diameter ? `DN${toB.diameter}` : ''),
+        fromB.material || toB.material || '',
+        fromB.pipeTop !== '' ? `起点管顶 ${fromB.pipeTop}m` : '',
+        fromB.pipeBottom !== '' ? `起点管底 ${fromB.pipeBottom}m` : '',
+        toB.pipeTop !== '' ? `终点管顶 ${toB.pipeTop}m` : '',
+        toB.pipeBottom !== '' ? `终点管底 ${toB.pipeBottom}m` : '',
+        r.length !== '' ? `长度 ${r.length}m` : ''
+      ].filter(Boolean).join(' · ');
+
+      return `<div class="line-item" data-key="${esc(r.key)}">
+        <div class="line-head">
+          <span class="line-code">${esc(r.code)}</span>
+          <span class="tag">${esc(r.category || '-')}</span>
+          <span class="tag3">已连接</span>
+        </div>
+        <div class="line-route">
+          ${esc(r.fromWell?.code || '-')}<span class="tag2">${esc(r.fromBranchCode)}</span>
+          <span class="arrow">→</span>
+          ${esc(r.toWell?.code || '-')}<span class="tag2">${esc(r.toBranchCode)}</span>
+        </div>
+        <div class="line-meta">${esc(meta)}</div>
+        <div class="line-edit">
+          <label>长度(m)<input type="text" inputmode="decimal" data-field="length" value="${esc(r.length)}"></label>
+          <label>备注<input type="text" data-field="note" value="${esc(r.note)}"></label>
+          <button type="button" class="btn ghost sm" data-lact="swap">交换流向</button>
+          <button type="button" class="btn ghost sm" data-lact="save">保存</button>
+          <button type="button" class="btn danger sm" data-lact="unlink">解除</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  $('#lineList').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-lact]');
+    if (!btn) return;
+    const item = btn.closest('.line-item');
+    if (!item) return;
+    const key = item.dataset.key;
+    if (!key.startsWith('LINK|')) return;
+    const linkId = key.slice(5);
+    const link = state.links.find(l => l.id === linkId);
+    if (!link) return;
+
+    if (btn.dataset.lact === 'swap') {
+      link.swapped = !link.swapped;
+      save();
+      renderLines();
+      refreshMapIfVisible();
+    } else if (btn.dataset.lact === 'unlink') {
+      if (confirm('解除这条线？只会断开配对，不删除两口井及各自分支数据。')) {
+        state.links = state.links.filter(l => l.id !== linkId);
+        save();
+        renderPairOptions();
+        renderLines();
+        updateStats();
+        refreshMapIfVisible();
+      }
+    } else {
+      const lenInput = item.querySelector('input[data-field="length"]');
+      const noteInput = item.querySelector('input[data-field="note"]');
+      link.length = lenInput ? lenInput.value.trim() : link.length;
+      link.note = noteInput ? noteInput.value.trim() : link.note;
+      save();
+      renderLines();
+      refreshMapIfVisible();
+    }
+  });
+
+  /* ---------- 示意图布局计算 ---------- */
+  function computeBasePositions() {
+    const wells = state.wells;
+    const map = {};
+    if (!wells.length) return { map, mode: 'none' };
+
+    const hasXY = wells.some(w => !isNaN(parseFloat(w.x)) && !isNaN(parseFloat(w.y)));
+    const hasLL = wells.some(w => !isNaN(parseFloat(w.lng)) && !isNaN(parseFloat(w.lat)));
+    const mode = hasXY ? 'xy' : (hasLL ? 'll' : 'topo');
+
+    let lat0 = 0;
+    if (mode === 'll') {
+      const lats = wells.map(w => parseFloat(w.lat)).filter(v => !isNaN(v));
+      lat0 = lats.length ? lats.reduce((a, b) => a + b, 0) / lats.length : 0;
+    }
+    wells.forEach(w => {
+      if (mode === 'xy') {
+        const x = parseFloat(w.x), y = parseFloat(w.y);
+        if (!isNaN(x) && !isNaN(y)) map[w.id] = { x, y };
+      } else if (mode === 'll') {
+        const lng = parseFloat(w.lng), lat = parseFloat(w.lat);
+        if (!isNaN(lng) && !isNaN(lat)) {
+          const cosLat = Math.cos(lat0 * Math.PI / 180) || 1;
+          map[w.id] = { x: lng * 111320 * cosLat, y: lat * 110540 };
+        }
+      }
+    });
+
+    const adj = {};
+    wells.forEach(w => adj[w.id] = []);
+    state.links.forEach(l => {
+      if (adj[l.fromWellId] && adj[l.toWellId]) {
+        adj[l.fromWellId].push({ otherId: l.toWellId, link: l });
+        adj[l.toWellId].push({ otherId: l.fromWellId, link: l });
+      }
+    });
+
+    function fallbackAngle(branchCode) {
+      const m = /(\d+)/.exec(branchCode || '');
+      const n = m ? parseInt(m[1], 10) : 1;
+      return ((n - 1) * 90) % 360;
+    }
+    function outAngle(wellId, link) {
+      let b = null;
+      let code = '';
+      if (link.fromWellId === wellId) { b = getBranch(wellId, link.fromBranchCode); code = link.fromBranchCode; }
+      else if (link.toWellId === wellId) { b = getBranch(wellId, link.toBranchCode); code = link.toBranchCode; }
+      if (!b) return null;
+      const ang = branchAngle(b);
+      return ang == null ? fallbackAngle(code) : ang;
+    }
+    function linkDist(link) {
+      const len = parseFloat(link.length);
+      return (!isNaN(len) && len > 0) ? Math.max(len, 12) : 90;
+    }
+    function bboxOfMap() {
+      const vals = Object.values(map);
+      if (!vals.length) return null;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      vals.forEach(p => {
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      });
+      return { minX, maxX, minY, maxY };
+    }
+
+    // 1. 按连线传播
+    let changed = true, guard = 0;
+    while (changed && guard++ < wells.length * 2 + 5) {
+      changed = false;
+      state.links.forEach(l => {
+        const a = l.fromWellId, b = l.toWellId;
+        if (map[a] && !map[b]) {
+          const ang = outAngle(a, l);
+          const rad = ((ang == null ? 0 : ang) * Math.PI) / 180;
+          const d = linkDist(l);
+          map[b] = { x: map[a].x + Math.sin(rad) * d, y: map[a].y + Math.cos(rad) * d };
+          changed = true;
+        } else if (map[b] && !map[a]) {
+          const ang = outAngle(b, l);
+          const rad = ((ang == null ? 180 : ang) * Math.PI) / 180;
+          const d = linkDist(l);
+          map[a] = { x: map[b].x + Math.sin(rad) * d, y: map[b].y + Math.cos(rad) * d };
+          changed = true;
+        }
+      });
+    }
+
+    // 2. 剩余未定位井（无坐标）
+    const unplaced = wells.filter(w => !map[w.id]);
+    const visited = new Set();
+    let isolatedCounter = 0;
+
+    unplaced.forEach(startW => {
+      if (map[startW.id] || visited.has(startW.id)) return;
+      const comp = [];
+      const q = [startW.id];
+      visited.add(startW.id);
+      while (q.length) {
+        const cur = q.shift();
+        comp.push(cur);
+        (adj[cur] || []).forEach(({ otherId }) => {
+          if (!visited.has(otherId) && !map[otherId]) {
+            visited.add(otherId); q.push(otherId);
+          }
+        });
+      }
+      const bb = bboxOfMap();
+      if (comp.length === 1 && (adj[comp[0]] || []).length === 0) {
+        const col = isolatedCounter % 4;
+        const row = Math.floor(isolatedCounter / 4);
+        const baseX = bb ? bb.maxX + 120 + col * 120 : col * 120;
+        const baseY = bb ? bb.minY - row * 120 : -row * 120;
+        map[comp[0]] = { x: baseX, y: baseY };
+        isolatedCounter++;
+        return;
+      }
+      let anchor = { x: 0, y: 0 };
+      if (bb) anchor = { x: bb.maxX + 150, y: bb.minY };
+      map[comp[0]] = anchor;
+      const q2 = [comp[0]];
+      const seen2 = new Set([comp[0]]);
+      while (q2.length) {
+        const cur = q2.shift();
+        (adj[cur] || []).forEach(({ otherId, link }) => {
+          if (map[otherId] || seen2.has(otherId)) return;
+          const ang = outAngle(cur, link);
+          const rad = ((ang == null ? 0 : ang) * Math.PI) / 180;
+          const d = linkDist(link);
+          map[otherId] = { x: map[cur].x + Math.sin(rad) * d, y: map[cur].y + Math.cos(rad) * d };
+          seen2.add(otherId);
+          q2.push(otherId);
+        });
+      }
+    });
+
+    wells.forEach(w => {
+      if (!map[w.id]) map[w.id] = { x: 0, y: 0 };
+    });
+    return { map, mode };
+  }
+
+  function layoutToScreenBase(rawMap, W, H, pad = 72) {
+    const pts = Object.values(rawMap);
+    if (!pts.length) return { pos: {} };
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(p => {
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+    });
+    let spanX = maxX - minX;
+    let spanY = maxY - minY;
+    if (spanX < 1e-6 && spanY < 1e-6) {
+      spanX = 100; spanY = 100;
+    } else {
+      if (spanX < 1e-6) spanX = spanY * 0.2 + 1;
+      if (spanY < 1e-6) spanY = spanX * 0.2 + 1;
+    }
+    const availW = Math.max(W - pad * 2, 100);
+    const availH = Math.max(H - pad * 2, 100);
+    const scale = Math.min(availW / spanX, availH / spanY);
+    const offsetX = pad + (availW - spanX * scale) / 2;
+    const offsetY = pad + (availH - spanY * scale) / 2;
+
+    const pos = {};
+    Object.entries(rawMap).forEach(([id, p]) => {
+      const nx = offsetX + (p.x - minX) * scale;
+      const ny = offsetY + (maxY - p.y) * scale;
+      pos[id] = { nx, ny };
+    });
+    return { pos };
+  }
+
+  /* ---------- 示意图绘制 ---------- */
+  function drawArrowHead(ctx, x1, y1, x2, y2, size = 7, color = '#2563eb') {
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - size * Math.cos(ang - Math.PI / 6), y2 - size * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(x2 - size * Math.cos(ang + Math.PI / 6), y2 - size * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderMap() {
+    const wrap = $('#mapWrap');
+    if (!wrap) return;
+    const W = Math.max(wrap.clientWidth || 340, 300);
+    const H = 440;
+    const canvas = $('#mapCanvas');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.height = H + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 背景
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+    // 网格点
+    ctx.fillStyle = '#e2e8f0';
+    for (let gx = 20; gx < W; gx += 40) {
+      for (let gy = 20; gy < H; gy += 40) {
+        ctx.beginPath(); ctx.arc(gx, gy, 1, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    if (!state.wells.length) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('还没有井位数据，先去“管点录入”收井', W / 2, H / 2);
+      mapScreenPos = {};
+      $('#mapDetail').innerHTML = '暂无井位';
+      return;
+    }
+
+    const computed = computeBasePositions();
+    const lay = layoutToScreenBase(computed.map, W, H, 72);
+    mapBasePos = lay.pos;
+    mapScreenPos = {};
+
+    const sc = mapView.scale, tx = mapView.tx, ty = mapView.ty;
+    const toS = id => {
+      const p = mapBasePos[id];
+      if (!p) return null;
+      return { x: p.nx * sc + tx, y: p.ny * sc + ty };
+    };
+
+    const wellRadius = 20;
+    const linkedSet = branchLinkedKeySet();
+
+    // 1. 画已连接线
+    state.links.forEach(l => {
+      const fw = getWell(l.fromWellId), tw = getWell(l.toWellId);
+      if (!fw || !tw) return;
+      let aId = l.fromWellId, bId = l.toWellId;
+      if (l.swapped) { aId = l.toWellId; bId = l.fromWellId; }
+      const a = toS(aId), b = toS(bId);
+      if (!a || !b) return;
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 1) return;
+      const ux = dx / dist, uy = dy / dist;
+      const x1 = a.x + ux * (wellRadius + 2), y1 = a.y + uy * (wellRadius + 2);
+      const x2 = b.x - ux * (wellRadius + 4), y2 = b.y - uy * (wellRadius + 4);
+
+      ctx.save();
+      ctx.strokeStyle = '#2563eb';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      drawArrowHead(ctx, x1, y1, x2, y2, 8, '#2563eb');
+
+      // 线标签
+      if (dist > 56) {
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const lenTxt = getLinkLength(l);
+        const label = `${fw.code}→${tw.code}` + (lenTxt ? ` ${lenTxt}m` : '');
+        ctx.font = '10px sans-serif';
+        const twText = ctx.measureText(label).width;
+        ctx.fillStyle = 'rgba(255,255,255,.86)';
+        ctx.fillRect(mx - twText / 2 - 4, my - 18, twText + 8, 15);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, mx, my - 7);
+      }
+      ctx.restore();
+    });
+
+    // 2. 画分支尖刺
+    state.wells.forEach(w => {
+      const p = toS(w.id);
+      if (!p) return;
+      (w.branches || []).forEach((b, idx) => {
+        const bc = b.branchCode || ('fz' + (idx + 1));
+        const ang = branchAngle(b);
+        const connected = linkedSet.has(w.id + '|' + bc);
+        if (ang == null) {
+          // 上下分支小标记
+          ctx.save();
+          ctx.font = '9px sans-serif';
+          ctx.fillStyle = '#92400e';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${bc}${b.dir === '下' ? '↓' : '↑'}`, p.x, p.y + wellRadius + 14 + idx * 9);
+          ctx.restore();
+          return;
+        }
+        const rad = ang * Math.PI / 180;
+        const dx = Math.sin(rad), dy = -Math.cos(rad);
+        const r0 = wellRadius + 2, r1 = wellRadius + 24;
+        const x1 = p.x + dx * r0, y1 = p.y + dy * r0;
+        const x2 = p.x + dx * r1, y2 = p.y + dy * r1;
+
+        ctx.save();
+        ctx.lineWidth = 2;
+        if (connected) {
+          ctx.strokeStyle = '#0284c7';
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = '#f59e0b';
+          ctx.setLineDash([4, 3]);
+        }
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        drawArrowHead(ctx, x1, y1, x2, y2, 6, connected ? '#0284c7' : '#f59e0b');
+
+        // 分支号
+        const lx = p.x + dx * (r1 + 10), ly = p.y + dy * (r1 + 10);
+        ctx.font = '9px sans-serif';
+        ctx.fillStyle = connected ? '#0369a1' : '#b45309';
+        ctx.textAlign = dx > 0.3 ? 'left' : (dx < -0.3 ? 'right' : 'center');
+        ctx.textBaseline = dy > 0.5 ? 'top' : (dy < -0.5 ? 'bottom' : 'middle');
+        let txt = bc;
+        if (b.pipeBottom != null && b.pipeBottom !== '') txt += ` 底${b.pipeBottom}`;
+        ctx.fillText(txt, lx, ly);
+        ctx.restore();
+      });
+    });
+
+    // 3. 画井节点
+    state.wells.forEach(w => {
+      const p = toS(w.id);
+      if (!p) return;
+      mapScreenPos[w.id] = p;
+      const color = catColor(w.category);
+      const isSel = selectedMapWellId === w.id;
+
+      ctx.save();
+      if (isSel) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, wellRadius + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, wellRadius, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(15,23,42,.25)'; ctx.stroke();
+
+      const code = w.code || '';
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold ' + (code.length > 5 ? 9 : 11) + 'px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(code, p.x, p.y);
+
+      // 下方井属性
+      const sub = [w.wellType, w.depth ? `深${w.depth}` : ''].filter(Boolean).join(' ');
+      if (sub) {
+        ctx.font = '9px sans-serif';
+        const twS = ctx.measureText(sub).width;
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.fillRect(p.x - twS / 2 - 3, p.y + wellRadius + 2, twS + 6, 12);
+        ctx.fillStyle = '#475569';
+        ctx.fillText(sub, p.x, p.y + wellRadius + 9);
+      }
+      ctx.restore();
+    });
+
+    // 4. 右上角北向标
+    ctx.save();
+    ctx.strokeStyle = '#0f172a'; ctx.fillStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    const nx = W - 34, ny = 20;
+    ctx.beginPath(); ctx.moveTo(nx, ny + 28); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx - 6, ny + 11); ctx.lineTo(nx + 6, ny + 11); ctx.closePath(); ctx.fill();
+    ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('北', nx, ny + 42);
+    ctx.restore();
+
+    // 5. 左上角模式说明
+    ctx.save();
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'left';
+    let modeTxt = computed.mode === 'xy' ? '按 X/Y 坐标比例' :
+                  (computed.mode === 'll' ? '按经纬度比例' : '按分支方向/拓扑推算');
+    if (sc !== 1 || tx !== 0 || ty !== 0) modeTxt += ` · 缩放 ${Math.round(sc * 100)}%`;
+    ctx.fillText(modeTxt, 12, 18);
+    ctx.fillText(`井 ${state.wells.length} · 线 ${state.links.length}`, 12, 32);
+    ctx.restore();
+
+    renderMapDetail();
+  }
+
+  function findLinkForBranch(wellId, branchCode) {
+    return state.links.find(l =>
+      (l.fromWellId === wellId && l.fromBranchCode === branchCode) ||
+      (l.toWellId === wellId && l.toBranchCode === branchCode)
+    );
+  }
+
+  function renderMapDetail() {
+    const box = $('#mapDetail');
+    if (!selectedMapWellId) {
+      box.innerHTML = '点击图上的井位查看详情';
+      return;
+    }
+    const w = getWell(selectedMapWellId);
+    if (!w) {
+      selectedMapWellId = null;
+      box.innerHTML = '点击图上的井位查看详情';
+      return;
+    }
+    const bs = w.branches || [];
+    const bsHtml = bs.length ? bs.map((b, i) => {
+      const bc = b.branchCode || ('fz' + (i + 1));
+      const link = findLinkForBranch(w.id, bc);
+      let connTxt = '待连接';
+      if (link) {
+        const otherId = link.fromWellId === w.id ? link.toWellId : link.fromWellId;
+        const otherBc = link.fromWellId === w.id ? link.toBranchCode : link.fromBranchCode;
+        const ow = getWell(otherId);
+        connTxt = `已连 ${ow ? ow.code : '?'}(${otherBc})`;
+      }
+      return `<div style="margin-top:4px">
+        <b>${esc(bc)}</b> ${esc(b.dir || '')} ${branchAngle(b) != null ? Math.round(branchAngle(b)) + '°' : ''}
+        · 顶${esc(b.pipeTop || '-')} 底${esc(b.pipeBottom || '-')}
+        ${b.diameter ? ' DN' + esc(b.diameter) : ''}
+        <span class="tag2">${esc(connTxt)}</span>
+      </div>`;
+    }).join('') : '<div class="meta">暂无分支</div>';
+
+    box.innerHTML = `
+      <div class="item-title">
+        ${esc(w.code)}
+        <span class="tag">${esc(w.category || '-')}</span>
+        ${w.wellType ? `<span class="tag2">${esc(w.wellType)}</span>` : ''}
+      </div>
+      <div class="meta">井深 ${esc(w.depth || '-')}m · 井盖 ${esc(w.coverSize || '-')}
+        ${w.x || w.y ? ` · X ${esc(w.x || '-')} / Y ${esc(w.y || '-')}` : ''}
+        ${w.lng || w.lat ? ` · ${esc(w.lng || '-')},${esc(w.lat || '-')}` : ''}
+      </div>
+      <div style="margin-top:6px;font-weight:600;font-size:12px">本井分支</div>
+      ${bsHtml}
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn primary sm" id="mapEditWellBtn">去编辑该井</button>
+      </div>`;
+    $('#mapEditWellBtn').onclick = () => {
+      startEditWell(w.id);
+      switchTab('well');
+    };
+  }
+
+  /* ---------- 示意图交互 ---------- */
+  function initMapInteractions() {
+    const canvas = $('#mapCanvas');
+    const pointers = new Map();
+    let startPan = null;
+    let startDist = 0, startScale = 1, startMid = null;
+    let moved = false;
+    let downPos = null;
+
+    canvas.addEventListener('pointerdown', e => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      downPos = { x: e.clientX, y: e.clientY };
+      if (pointers.size === 1) {
+        startPan = { x: e.clientX, y: e.clientY, tx: mapView.tx, ty: mapView.ty };
+      } else if (pointers.size === 2) {
+        const pts = Array.from(pointers.values());
+        startDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        startScale = mapView.scale;
+        startMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        startPan = null;
+      }
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (downPos) {
+        const dd = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (dd > 4) moved = true;
+      }
+      if (pointers.size === 1 && startPan) {
+        mapView.tx = startPan.tx + (e.clientX - startPan.x);
+        mapView.ty = startPan.ty + (e.clientY - startPan.y);
+        renderMap();
+      } else if (pointers.size === 2 && startMid) {
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        const factor = dist / startDist;
+        const newScale = Math.min(4, Math.max(0.35, startScale * factor));
+        const rect = canvas.getBoundingClientRect();
+        const cx = mid.x - rect.left, cy = mid.y - rect.top;
+        const mx = startMid.x - rect.left, my = startMid.y - rect.top;
+        const ratio = newScale / startScale;
+        mapView.tx = cx - (mx - mapView.tx) * ratio;
+        mapView.ty = cy - (my - mapView.ty) * ratio;
+        mapView.scale = newScale;
+        renderMap();
+      }
+    });
+
+    function endPointer(e) {
+      const wasSingle = pointers.size === 1;
+      const isTap = wasSingle && !moved && downPos;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) {
+        startPan = null; startDist = 0; startMid = null;
+        if (isTap) handleMapTap(e.clientX, e.clientY);
+        downPos = null;
+      } else if (pointers.size === 1) {
+        const p = Array.from(pointers.values())[0];
+        startPan = { x: p.x, y: p.y, tx: mapView.tx, ty: mapView.ty };
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.15 : 0.87;
+      zoomAround(cx, cy, factor);
+    }, { passive: false });
+  }
+
+  function zoomAround(cx, cy, factor) {
+    const newScale = Math.min(4, Math.max(0.35, mapView.scale * factor));
+    const ratio = newScale / mapView.scale;
+    mapView.tx = cx - (cx - mapView.tx) * ratio;
+    mapView.ty = cy - (cy - mapView.ty) * ratio;
+    mapView.scale = newScale;
+    renderMap();
+  }
+
+  function handleMapTap(clientX, clientY) {
+    const canvas = $('#mapCanvas');
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left, y = clientY - rect.top;
+    let bestId = null, bestDist = 30;
+    Object.entries(mapScreenPos).forEach(([id, p]) => {
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d < bestDist) { bestDist = d; bestId = id; }
+    });
+    if (bestId) {
+      selectedMapWellId = bestId;
+      renderMap();
+    }
+  }
+
+  $('#mapZoomIn').onclick = () => {
+    const wrap = $('#mapWrap');
+    zoomAround((wrap.clientWidth || 340) / 2, 220, 1.25);
+  };
+  $('#mapZoomOut').onclick = () => {
+    const wrap = $('#mapWrap');
+    zoomAround((wrap.clientWidth || 340) / 2, 220, 0.8);
+  };
+  $('#mapFitBtn').onclick = () => {
+    mapView = { scale: 1, tx: 0, ty: 0 };
+    renderMap();
+  };
+  $('#mapExportBtn').onclick = () => {
+    renderMap();
+    const canvas = $('#mapCanvas');
+    canvas.toBlob(blob => {
+      if (!blob) { alert('保存失败'); return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `管网示意图_${stamp()}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  };
+
+  /* ---------- 照片事件 ---------- */
+  async function handlePhotoFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      pendingPhoto = await compress(file);
+      if (!pendingPhotoName) pendingPhotoName = defaultPhotoName();
+      renderPhotoPreview();
+    } catch (err) {
+      alert('图片处理失败，请换一张');
+    }
+    e.target.value = '';
+  }
+  $('#photoCamera').addEventListener('change', handlePhotoFile);
+  $('#photoGallery').addEventListener('change', handlePhotoFile);
+
+  /* ---------- 定位 / 粘贴 ---------- */
+  $('#gpsBtn').onclick = () => {
+    if (!navigator.geolocation) { alert('浏览器不支持定位'); return; }
+    const btn = $('#gpsBtn');
+    btn.textContent = '定位中…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      $('#wlng').value = pos.coords.longitude.toFixed(7);
+      $('#wlat').value = pos.coords.latitude.toFixed(7);
+      btn.textContent = '📍 定位';
+    }, err => {
+      alert('定位失败：' + err.message + '\n非 HTTPS 或本地文件无法定位，请改用“📋 粘贴坐标”。');
+      btn.textContent = '📍 定位';
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  };
+
+  $('#pasteBtn').onclick = () => {
+    const t = prompt('粘贴地图坐标或链接，如 116.397,39.909');
+    if (t == null) return;
+    const c = parseCoords(t);
+    if (!c) { alert('没识别到坐标，请粘贴两个数字'); return; }
+    $('#wlng').value = c.lng;
+    $('#wlat').value = c.lat;
+  };
+
+  /* ---------- 导出 ---------- */
+  function download(csv, name) {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function cell(v) {
+    const s = v == null ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function stamp() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+  }
+
+  $('#exportWellsBtn').onclick = () => {
+    if (!state.wells.length) { alert('还没有管点数据'); return; }
+    const head = ['点号','管线类别','点类型','井深/埋深(m)','井盖尺寸','井盖材质','地面高程(m)',
+                  '经度','纬度','X(东)','Y(北)','分支数','分支详情','照片','照片名称','备注','采集时间'];
+    const rows = state.wells.map(w => {
+      const bs = w.branches || [];
+      const detail = bs.map((b, i) => {
+        const bc = b.branchCode || ('fz' + (i + 1));
+        return [bc, b.dir, b.bearing, b.pipeTop, b.pipeBottom, b.diameter, b.material, b.flow, b.note]
+          .map(x => x == null ? '' : x).join('|');
+      }).join('；');
+      return [
+        w.code, w.category, w.wellType, w.depth, w.coverSize, w.coverMaterial, w.groundElev,
+        w.lng, w.lat, w.x, w.y, bs.length, detail,
+        w.photo ? '有' : '', w.photoName || '', w.note, fmt(w.createdAt)
+      ].map(cell).join(',');
+    });
+    download('\uFEFF' + head.join(',') + '\n' + rows.join('\n'), `管点表_${stamp()}.csv`);
+  };
+
+  $('#exportLinesBtn').onclick = () => {
+    const rowsData = rebuildLineRows();
+    if (!rowsData.length) { alert('还没有分支或管线数据'); return; }
+    const head = ['线号','类别','状态','起点点号','起点分支号','起点方向',
+                  '起点管顶(m)','起点管底(m)','终点点号','终点分支号','终点方向',
+                  '终点管顶(m)','终点管底(m)','管径(mm)','材质','长度(m)','流向','备注'];
+    const rows = rowsData.map(r => {
+      if (r.kind === 'pending') {
+        const b = r.fromBranch || {};
+        return [
+          '', r.category, '待连接',
+          r.fromWell?.code || '', r.fromBranchCode, b.dir || '',
+          b.pipeTop || '', b.pipeBottom || '',
+          '', '', '', '', '',
+          b.diameter || '', b.material || '', '', b.flow || '', r.note
+        ].map(cell).join(',');
+      }
+      const b1 = r.fromBranch || {}, b2 = r.toBranch || {};
+      return [
+        r.code, r.category, '已连接',
+        r.fromWell?.code || '', r.fromBranchCode, b1.dir || '',
+        b1.pipeTop || '', b1.pipeBottom || '',
+        r.toWell?.code || '', r.toBranchCode, b2.dir || '',
+        b2.pipeTop || '', b2.pipeBottom || '',
+        b1.diameter || b2.diameter || '', b1.material || b2.material || '',
+        r.length, `${r.fromWell?.code}→${r.toWell?.code}`, r.note
+      ].map(cell).join(',');
+    });
+    download('\uFEFF' + head.join(',') + '\n' + rows.join('\n'), `管线表_${stamp()}.csv`);
+  };
+
+  /* ---------- 清空 ---------- */
+  $('#clearWellsBtn').onclick = () => {
+    if (!state.wells.length) return;
+    if (confirm(`确定清空全部 ${state.wells.length} 座井？分支和连线也会清空。`)) {
+      state.wells = [];
+      state.links = [];
+      selectedMapWellId = null;
+      save();
+      resetWellForm();
+      renderWells();
+      renderPairOptions();
+      renderLines();
+      updateStats();
+      refreshMapIfVisible();
+    }
+  };
+
+  $('#search').addEventListener('input', renderWells);
+  $('#lsearch').addEventListener('input', renderLines);
+
+  /* ---------- Tab 切换 ---------- */
+  function switchTab(tab) {
+    document.querySelectorAll('.tabs button').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    $('#wellPanel').hidden = tab !== 'well';
+    $('#listPanel').hidden = tab !== 'list';
+    $('#linePanel').hidden = tab !== 'line';
+    $('#mapPanel').hidden = tab !== 'map';
+    if (tab === 'line') {
+      renderPairOptions();
+      renderLines();
+    }
+    if (tab === 'map') {
+      setTimeout(renderMap, 30);
+    }
+  }
+
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.tab);
+  });
+
+  window.addEventListener('resize', () => {
+    drawWellMini();
+    refreshMapIfVisible();
+  });
+
+  /* ---------- 启动 ---------- */
+  load();
+  resetWellForm();
+  initMapInteractions();
+  renderWells();
+  renderPairOptions();
+  renderLines();
+  updateStats();
+  drawWellMini();
+})();
+</script>
+</body>
+</html>
